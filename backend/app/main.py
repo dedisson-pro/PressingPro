@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -5,8 +7,10 @@ from .core import CORS_ORIGINS, engine
 from .models import Base
 from .routers import auth, cash, catalog, dashboard, orders
 
-# MVP : création directe des tables. À remplacer par Alembic avant la première vraie mise en production.
-Base.metadata.create_all(engine)
+# En local, les tables sont créées au démarrage. En production (AUTO_CREATE_TABLES=0),
+# le schéma est géré côté Supabase : voir supabase/schema.sql.
+if os.getenv("AUTO_CREATE_TABLES", "1") == "1":
+    Base.metadata.create_all(engine)
 
 app = FastAPI(
     title="PRESSING PRO API",

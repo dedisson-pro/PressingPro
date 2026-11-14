@@ -18,7 +18,7 @@ uvicorn app.main:app --reload
 
 1. Supabase : créer un projet, puis copier la chaîne de connexion **Transaction pooler** (port 6543).
 2. Vercel : importer ce dépôt avec `backend` comme *Root Directory*. Vercel détecte FastAPI via `app/main.py`.
-3. Variables d'environnement du projet Vercel : `DATABASE_URL` (chaîne Supabase), `SECRET_KEY` (longue valeur aléatoire), `PUBLIC_BASE_URL` et `CORS_ORIGINS` (adresse du site web).
+3. Variables d'environnement du projet Vercel : `DATABASE_URL` (chaîne Supabase), `SECRET_KEY` (longue valeur aléatoire), `PUBLIC_BASE_URL` et `CORS_ORIGINS` (adresse du site web), `AUTO_CREATE_TABLES=0`.
 
 Sans `SECRET_KEY`, l'API utilise une clé de développement publique : à définir impérativement en production.
 
