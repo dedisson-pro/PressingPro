@@ -6,6 +6,6 @@
 Lancer les deux, dans deux terminaux :
 
 ```bash
-cd backend && pip install -r requirements.txt && uvicorn app.main:app --reload
+cd backend && pip install -r requirements-dev.txt && uvicorn app.main:app --reload
 cd web && npm install && npm run dev
 ```

@@ -6,7 +6,7 @@ Une seule API pour le Web, le Mobile et le Desktop. Multi-tenant : chaque table 
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate      # Windows  (Linux/macOS : source .venv/bin/activate)
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
@@ -14,10 +14,13 @@ uvicorn app.main:app --reload
 - Sans `DATABASE_URL`, l'API utilise un fichier SQLite `pressingpro.db` (pratique pour développer).
 - Tests : `python -m pytest -q`
 
-## Production
+## Production (Vercel + Supabase)
 
-Variables d'environnement : voir `.env.example` (`DATABASE_URL` PostgreSQL, `SECRET_KEY`, `PUBLIC_BASE_URL`, `CORS_ORIGINS`).
-Commande de démarrage : `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
+1. Supabase : créer un projet, puis copier la chaîne de connexion **Transaction pooler** (port 6543).
+2. Vercel : importer ce dépôt avec `backend` comme *Root Directory*. Vercel détecte FastAPI via `app/main.py`.
+3. Variables d'environnement du projet Vercel : `DATABASE_URL` (chaîne Supabase), `SECRET_KEY` (longue valeur aléatoire), `PUBLIC_BASE_URL` et `CORS_ORIGINS` (adresse du site web).
+
+Sans `SECRET_KEY`, l'API utilise une clé de développement publique : à définir impérativement en production.
 
 ## Structure
 
