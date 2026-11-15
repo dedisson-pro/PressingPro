@@ -28,6 +28,14 @@ export function saveSession(t: Session) {
   notify();
 }
 
+/** Met à jour l'utilisateur mémorisé (ex. après la création d'un code de secours). */
+export function patchUser(patch: Partial<User>) {
+  const raw = localStorage.getItem(K.user);
+  if (!raw) return;
+  localStorage.setItem(K.user, JSON.stringify({ ...JSON.parse(raw), ...patch }));
+  notify();
+}
+
 export function logout() {
   Object.values(K).forEach((k) => localStorage.removeItem(k));
   notify();

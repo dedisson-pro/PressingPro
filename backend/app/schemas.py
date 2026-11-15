@@ -27,6 +27,17 @@ class LoginIn(BaseModel):
     password: str = Field(max_length=72)
 
 
+class ChangePasswordIn(BaseModel):
+    current_password: str = Field(max_length=72)
+    new_password: str = Field(min_length=6, max_length=72)
+
+
+class ResetPasswordIn(BaseModel):
+    phone: str
+    recovery_code: str = Field(min_length=8, max_length=40)
+    new_password: str = Field(min_length=6, max_length=72)
+
+
 class RefreshIn(BaseModel):
     refresh_token: str
 
@@ -40,6 +51,7 @@ class UserOut(ORM):
     phone: str
     role: Role
     is_active: bool
+    has_recovery_code: bool = False
 
 
 class TokenOut(BaseModel):

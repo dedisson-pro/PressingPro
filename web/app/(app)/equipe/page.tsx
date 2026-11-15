@@ -17,6 +17,9 @@ export default function TeamPage() {
   const [f, setF] = useState({ full_name: "", phone: "", password: "", role: "employee" as Role });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [resetId, setResetId] = useState<number | null>(null);
+  const [newPass, setNewPass] = useState("");
+  const [info, setInfo] = useState("");
 
   const load = useCallback(
     () =>
@@ -54,6 +57,7 @@ export default function TeamPage() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-bold">Équipe</h1>
       {error && <Alert>{error}</Alert>}
+      {info && <Alert tone="success">{info}</Alert>}
 
       <Card title="Comptes">
         {users === null ? (
@@ -61,19 +65,54 @@ export default function TeamPage() {
         ) : (
           <ul className="divide-y divide-slate-100">
             {users.map((u) => (
-              <li key={u.id} className="flex items-center justify-between gap-3 py-2.5">
-                <div className={u.is_active ? "" : "opacity-50"}>
-                  <p className="font-medium">{u.full_name}</p>
-                  <p className="text-sm text-slate-600">
-                    {ROLE[u.role]} · {u.phone}
-                    {!u.is_active && " · désactivé"}
-                  </p>
+              <li key={u.id} className="py-2.5">
+                <div className="flex items-center justify-between gap-3">
+                  <div className={u.is_active ? "" : "opacity-50"}>
+                    <p className="font-medium">{u.full_name}</p>
+                    <p className="text-sm text-slate-600">
+                      {ROLE[u.role]} · {u.phone}
+                      {!u.is_active && " · désactivé"}
+                    </p>
+                  </div>
+                  {u.role !== "owner" && (
+                    <Button variant={u.is_active ? "danger" : "secondary"} disabled={busy} onClick={() => act(() => api(`/users/${u.id}`, { method: "PATCH", body: { is_active: !u.is_active } }))}>
+                      {u.is_active ? "Désactiver" : "Réactiver"}
+                    </Button>
+                  )}
                 </div>
-                {u.role !== "owner" && (
-                  <Button variant={u.is_active ? "danger" : "secondary"} disabled={busy} onClick={() => act(() => api(`/users/${u.id}`, { method: "PATCH", body: { is_active: !u.is_active } }))}>
-                    {u.is_active ? "Désactiver" : "Réactiver"}
-                  </Button>
-                )}
+                {u.role !== "owner" &&
+                  (resetId === u.id ? (
+                    <div className="mt-2 flex flex-wrap items-end gap-2">
+                      <Field label="Nouveau mot de passe (4 caractères minimum)" className="min-w-52 flex-1" value={newPass} onChange={(e) => setNewPass(e.target.value)} autoFocus />
+                      <Button
+                        disabled={busy || newPass.length < 4}
+                        onClick={() =>
+                          act(async () => {
+                            await api(`/users/${u.id}`, { method: "PATCH", body: { password: newPass } });
+                            setInfo(`Mot de passe de ${u.full_name} modifié. Communiquez-le-lui.`);
+                            setResetId(null);
+                            setNewPass("");
+                          })
+                        }
+                      >
+                        Enregistrer
+                      </Button>
+                      <Button variant="secondary" onClick={() => setResetId(null)}>
+                        Retour
+                      </Button>
+                    </div>
+                  ) : (
+                    <button
+                      className="mt-1 text-sm font-medium text-brand-600 hover:underline"
+                      onClick={() => {
+                        setResetId(u.id);
+                        setNewPass("");
+                        setInfo("");
+                      }}
+                    >
+                      Changer son mot de passe
+                    </button>
+                  ))}
               </li>
             ))}
           </ul>

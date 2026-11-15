@@ -1,3 +1,5 @@
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -77,6 +79,45 @@ def refresh(data: s.RefreshIn, db: Session = Depends(get_db)):
 @router.get("/auth/me", response_model=s.UserOut)
 def me(user: User = Depends(get_current_user)):
     return user
+
+
+# ---------------------------------------------------------------- mots de passe
+_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I : se recopie sans erreur
+
+
+def _clean_code(code: str) -> str:
+    return "".join(c for c in code.upper() if c.isalnum())
+
+
+@router.post("/auth/change-password", status_code=204)
+def change_password(data: s.ChangePasswordIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    if not verify_password(data.current_password, user.password_hash):
+        raise HTTPException(400, "Mot de passe actuel incorrect")
+    user.password_hash = hash_password(data.new_password)
+    audit(db, user, "mot_de_passe_change", "user", user.id)
+    db.commit()
+
+
+@router.post("/auth/recovery-code")
+def new_recovery_code(user: User = Depends(require_roles(OWNER)), db: Session = Depends(get_db)):
+    """Génère un code de secours, affiché une seule fois. Un nouveau code annule le précédent."""
+    raw = "".join(secrets.choice(_ALPHABET) for _ in range(12))
+    user.recovery_hash = hash_password(raw)
+    audit(db, user, "code_secours_genere", "user", user.id)
+    db.commit()
+    return {"recovery_code": "-".join(raw[i:i + 4] for i in (0, 4, 8))}
+
+
+@router.post("/auth/reset-password", status_code=204)
+def reset_password(data: s.ResetPasswordIn, db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.phone == normalize_phone(data.phone)))
+    ok = bool(user and user.is_active and user.recovery_hash and verify_password(_clean_code(data.recovery_code), user.recovery_hash))
+    if not ok:
+        raise HTTPException(400, "Numéro ou code de secours incorrect")
+    user.password_hash = hash_password(data.new_password)
+    user.recovery_hash = None  # usage unique : il faudra en générer un nouveau
+    audit(db, user, "mot_de_passe_reinitialise", "user", user.id, moyen="code de secours")
+    db.commit()
 
 
 # ---------------------------------------------------------------- équipe (propriétaire uniquement)

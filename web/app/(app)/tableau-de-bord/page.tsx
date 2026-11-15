@@ -84,6 +84,11 @@ export default function DashboardPage() {
         </p>
       </div>
       {error && <Alert>{error}</Alert>}
+      {isOwner && user?.has_recovery_code === false && (
+        <Link href="/compte" className="block rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-200 hover:bg-amber-100">
+          <span className="font-semibold">Créez votre code de secours.</span> Sans lui, vous ne pourrez pas récupérer votre compte si vous oubliez votre mot de passe. ›
+        </Link>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
         {tiles.map((t) => (

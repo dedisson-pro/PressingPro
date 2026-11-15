@@ -38,6 +38,11 @@ export default function LoginPage() {
         <Button type="submit" disabled={busy} className="w-full">
           {busy ? "Connexion…" : "Se connecter"}
         </Button>
+        <p className="text-center text-sm">
+          <Link href="/mot-de-passe-oublie" className="font-medium text-slate-600 hover:underline">
+            Mot de passe oublié ?
+          </Link>
+        </p>
       </form>
       <p className="mt-5 text-center text-sm text-slate-600">
         Pas encore de compte ?{" "}

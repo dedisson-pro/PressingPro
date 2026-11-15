@@ -56,6 +56,7 @@ CREATE TABLE users (
 	full_name VARCHAR(120) NOT NULL, 
 	phone VARCHAR(20) NOT NULL, 
 	password_hash VARCHAR(100) NOT NULL, 
+	recovery_hash VARCHAR(100), 
 	role VARCHAR(20) NOT NULL, 
 	is_active BOOLEAN NOT NULL, 
 	created_at TIMESTAMP WITHOUT TIME ZONE NOT NULL, 

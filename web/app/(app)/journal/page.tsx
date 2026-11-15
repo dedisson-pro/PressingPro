@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui";
 import { api } from "@/lib/api";
-import { dayTime, fcfa } from "@/lib/format";
-import type { AuditEntry } from "@/lib/types";
+import { dayTime, fcfa, METHODS, STATUS } from "@/lib/format";
+import type { AuditEntry, Status } from "@/lib/types";
 
 const ACTIONS: Record<string, { label: string; sensitive?: boolean }> = {
   commande_creee: { label: "Commande créée" },
@@ -24,11 +24,28 @@ const ACTIONS: Record<string, { label: string; sensitive?: boolean }> = {
   employe_modifie: { label: "Compte modifié" },
   tarif_cree: { label: "Tarif créé" },
   tarif_modifie: { label: "Tarif modifié", sensitive: true },
+  mot_de_passe_change: { label: "Mot de passe changé" },
+  mot_de_passe_reinitialise: { label: "Mot de passe réinitialisé", sensitive: true },
+  code_secours_genere: { label: "Code de secours créé" },
+};
+
+// Les valeurs techniques de l'API sont traduites avant affichage
+const human = (v: unknown) => {
+  const s = String(v);
+  return STATUS[s as Status]?.label ?? METHODS.find((m) => m.value === s)?.label ?? s;
 };
 
 function detail(e: AuditEntry): string {
   const d = e.details ?? {};
-  const parts = [d.numero, d.client, d.methode, d.libelle, d.nom, d.motif && `motif : ${d.motif}`, d.avant && d.apres && typeof d.avant === "string" && `${d.avant} → ${d.apres}`];
+  const parts = [
+    d.numero,
+    d.client,
+    d.methode && human(d.methode),
+    d.libelle,
+    d.nom,
+    d.motif && `motif : ${d.motif}`,
+    d.avant && d.apres && typeof d.avant === "string" && `${human(d.avant)} → ${human(d.apres)}`,
+  ];
   return parts.filter(Boolean).join(" · ");
 }
 

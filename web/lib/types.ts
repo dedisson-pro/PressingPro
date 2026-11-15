@@ -9,6 +9,7 @@ export type User = {
   full_name: string;
   phone: string;
   role: Role;
+  has_recovery_code?: boolean;
 };
 
 export type Service = { id: number; name: string; price: number; is_active: boolean };

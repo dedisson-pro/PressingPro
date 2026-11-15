@@ -39,6 +39,7 @@ Sans `SECRET_KEY`, l'API utilise une clé de développement publique : à défin
 
 - Montants en **entiers FCFA**.
 - Connexion par **numéro de téléphone** (normalisé en `+225…`).
+- Mot de passe : chacun change le sien ; le propriétaire change celui de son équipe ; le propriétaire récupère son compte avec un **code de secours** à usage unique (seule son empreinte est stockée).
 - Workflow : `recu → en_traitement → pret → retire` (+ `annule`). Reculer d'une étape : responsable uniquement.
 - Un paiement ne se modifie pas : remboursement = nouvelle ligne négative, avec motif, par un responsable.
 - Annulation : responsable uniquement, motif obligatoire, impossible tant qu'il reste de l'argent encaissé.

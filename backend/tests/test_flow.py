@@ -135,3 +135,29 @@ def test_cloisonnement_entre_pressings():
         "customer": {"full_name": "X", "phone": "0102030405"}, "items": [{"service_id": S["svc"]["Chemise"]}]})
     assert r.status_code == 404
     assert c.get(f"{API}/orders").status_code == 401
+
+
+def test_mots_de_passe():
+    # changement par l'utilisateur lui-même
+    assert c.post(f"{API}/auth/change-password", headers=h("yao"), json={"current_password": "faux", "new_password": "nouveau1"}).status_code == 400
+    assert c.post(f"{API}/auth/change-password", headers=h("yao"), json={"current_password": "1234", "new_password": "nouveau1"}).status_code == 204
+    assert c.post(f"{API}/auth/login", json={"phone": "0700000002", "password": "1234"}).status_code == 401
+    assert c.post(f"{API}/auth/login", json={"phone": "0700000002", "password": "nouveau1"}).status_code == 200
+    # code de secours : réservé au propriétaire, usage unique
+    assert c.post(f"{API}/auth/recovery-code", headers=h("yao")).status_code == 403
+    code = c.post(f"{API}/auth/recovery-code", headers=h("owner")).json()["recovery_code"]
+    assert len(code) == 14 and c.get(f"{API}/auth/me", headers=h("owner")).json()["has_recovery_code"] is True
+    bad = {"phone": "0700000001", "recovery_code": "AAAA-AAAA-AAAA", "new_password": "secret9"}
+    assert c.post(f"{API}/auth/reset-password", json=bad).status_code == 400
+    good = {**bad, "recovery_code": code.lower().replace("-", " ")}  # saisie approximative acceptée
+    assert c.post(f"{API}/auth/reset-password", json=good).status_code == 204
+    assert c.post(f"{API}/auth/reset-password", json=good).status_code == 400  # déjà utilisé
+    assert c.post(f"{API}/auth/login", json={"phone": "0700000001", "password": "secret9"}).status_code == 200
+    assert c.post(f"{API}/auth/login", json={"phone": "0700000001", "password": "secret1"}).status_code == 401
+    # tarifs
+    r = c.post(f"{API}/services", headers=h("owner"), json={"name": "Chaussures", "price": 1500})
+    sid = r.json()["id"]
+    assert c.post(f"{API}/services", headers=h("yao"), json={"name": "X", "price": 1}).status_code == 403
+    assert c.patch(f"{API}/services/{sid}", headers=h("owner"), json={"price": 2000, "is_active": False}).json()["price"] == 2000
+    assert sid not in [x["id"] for x in c.get(f"{API}/services", headers=h("owner")).json()]
+    assert sid in [x["id"] for x in c.get(f"{API}/services?include_inactive=true", headers=h("owner")).json()]

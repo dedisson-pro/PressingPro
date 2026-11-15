@@ -48,6 +48,8 @@ class User(Base):
     full_name: Mapped[str] = mapped_column(String(120))
     phone: Mapped[str] = mapped_column(String(20), unique=True, index=True)  # identifiant de connexion
     password_hash: Mapped[str] = mapped_column(String(100))
+    # Empreinte du code de secours (jamais le code lui-même) : permet de réinitialiser sans SMS ni e-mail
+    recovery_hash: Mapped[str | None] = mapped_column(String(100))
     role: Mapped[str] = mapped_column(String(20))
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
@@ -57,6 +59,10 @@ class User(Base):
     @property
     def organization_name(self) -> str:
         return self.organization.name
+
+    @property
+    def has_recovery_code(self) -> bool:
+        return self.recovery_hash is not None
 
 
 class Service(Base):
